@@ -2,21 +2,21 @@ from typing import Dict, Any
 import logging
 from utils import convert_scalekit_response
 from scalekit.common.exceptions import ScalekitNotFoundException
-from scalekit_client import get_connect
+from scalekit_client import get_actions
 
 logger = logging.getLogger(__name__)
 
 class GmailIntegration:
     def __init__(self, user_id="default_user"):
-        # Use shared ScaleKit client instead of creating a new one
-        self.connect = get_connect()
+        # Use shared Scalekit client instead of creating a new one
+        self.actions = get_actions()
         self.is_enabled = False
         self.user_id = user_id
     
     def enable(self) -> Dict[str, Any]:
         """Enable Gmail integration and get authorization link if needed"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="GMAIL",
                 identifier=self.user_id
             )
@@ -25,7 +25,7 @@ class GmailIntegration:
                 self.is_enabled = True
                 return {"success": True, "message": "Gmail is already connected!", "status": "connected"}
             else:
-                link_response = self.connect.get_authorization_link(
+                link_response = self.actions.get_authorization_link(
                     connection_name="GMAIL",
                     identifier=self.user_id
                 )
@@ -34,7 +34,7 @@ class GmailIntegration:
         except Exception as e:
             logger.info(f"Gmail account check failed for user {self.user_id}, getting auth link: {str(e)}")
             try:
-                link_response = self.connect.get_authorization_link(
+                link_response = self.actions.get_authorization_link(
                     connection_name="GMAIL",
                     identifier=self.user_id
                 )
@@ -46,7 +46,7 @@ class GmailIntegration:
     def check_status(self) -> Dict[str, Any]:
         """Check current Gmail connection status"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="GMAIL",
                 identifier=self.user_id
             )
@@ -85,7 +85,7 @@ class GmailIntegration:
                 "tool_version": ""
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="gmail_fetch_mails",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -94,7 +94,7 @@ class GmailIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract emails from ScaleKit structure: data.messages
+            # Extract emails from Scalekit structure: data.messages
             emails_list = []
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'messages' in response_dict['data']:

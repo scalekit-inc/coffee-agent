@@ -6,15 +6,15 @@ from typing import Dict, Any
 
 def convert_scalekit_response(response) -> Dict[str, Any]:
     """
-    Convert a ScaleKit response object to a Python dictionary.
+    Convert a Scalekit response object to a Python dictionary.
     
-    ScaleKit can return different types of response objects:
+    Scalekit can return different types of response objects:
     - Objects with __dict__ attribute (standard Python objects)
     - Objects with to_dict() method (custom serializable objects)
     - Other types (fallback to string conversion)
     
     Args:
-        response: The response object from ScaleKit API
+        response: The response object from Scalekit API
         
     Returns:
         dict: A dictionary representation of the response

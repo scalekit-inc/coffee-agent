@@ -401,10 +401,10 @@ class ChatBot {
             // Direct array of processed emails
             emails = emailData.emails;
         } else if (emailData.emails && emailData.emails.data && emailData.emails.data.messages) {
-            // ScaleKit format: data.messages
+            // Scalekit format: data.messages
             emails = emailData.emails.data.messages;
         } else if (emailData.data && emailData.data.messages) {
-            // Alternative ScaleKit format
+            // Alternative Scalekit format
             emails = emailData.data.messages;
         } else {
             emailContent.innerHTML = '<p>No emails found.</p>';
@@ -807,10 +807,10 @@ class ChatBot {
             // Direct array of processed events
             events = calendarData.events;
         } else if (calendarData.events && calendarData.events.data && calendarData.events.data.events) {
-            // ScaleKit format: data.events
+            // Scalekit format: data.events
             events = calendarData.events.data.events;
         } else if (calendarData.data && calendarData.data.events) {
-            // Alternative ScaleKit format
+            // Alternative Scalekit format
             events = calendarData.data.events;
         } else {
             // No events found

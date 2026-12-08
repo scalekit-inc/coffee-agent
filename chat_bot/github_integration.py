@@ -2,7 +2,7 @@ from typing import Dict, Any
 import logging
 from utils import convert_scalekit_response
 from scalekit.common.exceptions import ScalekitNotFoundException, ScalekitBadRequestException
-from scalekit_client import get_connect
+from scalekit_client import get_actions
 
 logger = logging.getLogger(__name__)
 
@@ -17,15 +17,15 @@ def _parse_owner_repo(repository: str) -> tuple:
 
 class GitHubIntegration:
     def __init__(self, user_id="default_user"):
-        # Use shared ScaleKit client instead of creating a new one
-        self.connect = get_connect()
+        # Use shared Scalekit client instead of creating a new one
+        self.actions = get_actions()
         self.is_enabled = False
         self.user_id = user_id
     
     def enable(self) -> Dict[str, Any]:
         """Enable GitHub integration and get authorization link if needed"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="github-agent",
                 identifier=self.user_id
             )
@@ -34,7 +34,7 @@ class GitHubIntegration:
                 self.is_enabled = True
                 return {"success": True, "message": "GitHub is already connected!", "status": "connected"}
             else:
-                link_response = self.connect.get_authorization_link(
+                link_response = self.actions.get_authorization_link(
                     connection_name="github-agent",
                     identifier=self.user_id
                 )
@@ -43,7 +43,7 @@ class GitHubIntegration:
         except Exception as e:
             logger.info(f"GitHub account check failed for user {self.user_id}, getting auth link: {str(e)}")
             try:
-                link_response = self.connect.get_authorization_link(
+                link_response = self.actions.get_authorization_link(
                     connection_name="github-agent",
                     identifier=self.user_id
                 )
@@ -55,7 +55,7 @@ class GitHubIntegration:
     def check_status(self) -> Dict[str, Any]:
         """Check current GitHub connection status"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="github-agent",
                 identifier=self.user_id
             )
@@ -83,7 +83,7 @@ class GitHubIntegration:
             return {"success": False, "message": "GitHub integration is not enabled."}
         
         try:
-            # ScaleKit: github_user_repos_list — direction, page, per_page, sort, type
+            # Scalekit: github_user_repos_list — direction, page, per_page, sort, type
             tool_input = {
                 "type": type,  # all, owner, public, private, member
                 "per_page": min(max_results, 100),
@@ -92,7 +92,7 @@ class GitHubIntegration:
                 "direction": "desc",  # asc, desc
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="github_user_repos_list",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -101,7 +101,7 @@ class GitHubIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract repositories from ScaleKit structure
+            # Extract repositories from Scalekit structure
             repos_list = []
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'repositories' in response_dict['data']:
@@ -142,10 +142,10 @@ class GitHubIntegration:
         except ScalekitBadRequestException as e:
             err_msg = str(e)
             if "failed to get tool" in err_msg or "RESOURCE_NOT_FOUND" in err_msg:
-                logger.warning(f"GitHub tool not available in ScaleKit for user {self.user_id}: {err_msg}")
+                logger.warning(f"GitHub tool not available in Scalekit for user {self.user_id}: {err_msg}")
                 return {
                     "success": False,
-                    "message": "GitHub tools are not configured in your ScaleKit environment. Add the GitHub connection and tools in the ScaleKit dashboard for this environment."
+                    "message": "GitHub tools are not configured in your Scalekit environment. Add the GitHub connection and tools in the Scalekit dashboard for this environment."
                 }
             logger.error(f"Failed to list repositories for user {self.user_id}: {str(e)}", exc_info=True)
             return {"success": False, "message": f"Failed to list repositories: {str(e)}"}
@@ -163,7 +163,7 @@ class GitHubIntegration:
             return {"success": False, "message": "repository must be in 'owner/repo' format (e.g. octocat/Hello-World)."}
         
         try:
-            # ScaleKit: github_issues_list — owner, repo, state, sort, direction, per_page, page, etc.
+            # Scalekit: github_issues_list — owner, repo, state, sort, direction, per_page, page, etc.
             tool_input = {
                 "owner": owner,
                 "repo": repo,
@@ -174,7 +174,7 @@ class GitHubIntegration:
                 "direction": "desc",  # asc, desc
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="github_issues_list",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -183,7 +183,7 @@ class GitHubIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract issues from ScaleKit structure
+            # Extract issues from Scalekit structure
             issues_list = []
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'issues' in response_dict['data']:
@@ -223,10 +223,10 @@ class GitHubIntegration:
         except ScalekitBadRequestException as e:
             err_msg = str(e)
             if "failed to get tool" in err_msg or "RESOURCE_NOT_FOUND" in err_msg:
-                logger.warning(f"GitHub tool not available in ScaleKit for user {self.user_id}: {err_msg}")
+                logger.warning(f"GitHub tool not available in Scalekit for user {self.user_id}: {err_msg}")
                 return {
                     "success": False,
-                    "message": "GitHub tools are not configured in your ScaleKit environment. Add the GitHub connection and tools in the ScaleKit dashboard for this environment."
+                    "message": "GitHub tools are not configured in your Scalekit environment. Add the GitHub connection and tools in the Scalekit dashboard for this environment."
                 }
             logger.error(f"Failed to list issues for user {self.user_id}: {str(e)}", exc_info=True)
             return {"success": False, "message": f"Failed to list issues: {str(e)}"}
@@ -244,7 +244,7 @@ class GitHubIntegration:
             return {"success": False, "message": "repository must be in 'owner/repo' format (e.g. octocat/Hello-World)."}
         
         try:
-            # ScaleKit: github_issue_create — owner, repo, title, body, labels (array<string>), assignees, milestone, type
+            # Scalekit: github_issue_create — owner, repo, title, body, labels (array<string>), assignees, milestone, type
             label_list = [s.strip() for s in labels.split(",") if s.strip()] if labels else []
             tool_input = {
                 "owner": owner,
@@ -254,7 +254,7 @@ class GitHubIntegration:
                 "labels": label_list,
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="github_issue_create",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -263,7 +263,7 @@ class GitHubIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract issue data from ScaleKit structure
+            # Extract issue data from Scalekit structure
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'issue' in response_dict['data']:
                     issue_data = response_dict['data']['issue']
@@ -284,10 +284,10 @@ class GitHubIntegration:
         except ScalekitBadRequestException as e:
             err_msg = str(e)
             if "failed to get tool" in err_msg or "RESOURCE_NOT_FOUND" in err_msg:
-                logger.warning(f"GitHub tool not available in ScaleKit for user {self.user_id}: {err_msg}")
+                logger.warning(f"GitHub tool not available in Scalekit for user {self.user_id}: {err_msg}")
                 return {
                     "success": False,
-                    "message": "GitHub tools are not configured in your ScaleKit environment. Add the GitHub connection and tools in the ScaleKit dashboard for this environment."
+                    "message": "GitHub tools are not configured in your Scalekit environment. Add the GitHub connection and tools in the Scalekit dashboard for this environment."
                 }
             logger.error(f"Failed to create issue for user {self.user_id}: {str(e)}", exc_info=True)
             return {"success": False, "message": f"Failed to create issue: {str(e)}"}

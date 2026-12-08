@@ -16,7 +16,7 @@ Create a `.env` file in the project root with your API keys:
 OPENAI_API_KEY=your_openai_api_key_here
 SCALEKIT_CLIENT_ID=your_scalekit_client_id_here
 SCALEKIT_CLIENT_SECRET=your_scalekit_client_secret_here
-SCALEKIT_ENV_URL=https://kindle-dev.scalekit.cloud
+SCALEKIT_ENVIRONMENT_URL=https://your-env.scalekit.cloud
 ```
 
 ## 🚀 Quick Start

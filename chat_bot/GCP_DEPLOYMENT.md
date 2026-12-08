@@ -52,7 +52,7 @@ gcloud run deploy chat-bot-app \
 # Set environment variables in Cloud Run
 gcloud run services update chat-bot-app \
   --region us-west1 \
-  --set-env-vars OPENAI_API_KEY=your_key,SCALEKIT_CLIENT_ID=your_id,SCALEKIT_CLIENT_SECRET=your_secret,SCALEKIT_ENV_URL=https://kindle-dev.scalekit.cloud
+  --set-env-vars OPENAI_API_KEY=your_key,SCALEKIT_CLIENT_ID=your_id,SCALEKIT_CLIENT_SECRET=your_secret,SCALEKIT_ENVIRONMENT_URL=https://your-env.scalekit.cloud
 ```
 
 ### Option 2: Google Kubernetes Engine (GKE)
@@ -109,7 +109,7 @@ Required variables:
 - `OPENAI_API_KEY`
 - `SCALEKIT_CLIENT_ID`
 - `SCALEKIT_CLIENT_SECRET`
-- `SCALEKIT_ENV_URL`
+- `SCALEKIT_ENVIRONMENT_URL`
 - `FLASK_ENV=production`
 
 ## 📊 Monitoring & Logging

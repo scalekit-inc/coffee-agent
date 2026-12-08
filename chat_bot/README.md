@@ -10,7 +10,7 @@ A modern, coffee-themed AI chat application built with Flask and OpenAI, featuri
 
 - ☕ **Coffee-Themed Design**: Beautiful warm color scheme with sidebar navigation
 - 🤖 **AI-Powered Chat**: Powered by OpenAI GPT models
-- 📧 **Gmail Integration**: Read and manage emails with ScaleKit
+- 📧 **Gmail Integration**: Read and manage emails with Scalekit
 - 📅 **Calendar Integration**: Manage Google Calendar events
 - 📝 **Notion Integration**: Create and search Notion pages
 - 🐙 **GitHub Integration**: Manage repositories and issues
@@ -34,10 +34,10 @@ A modern, coffee-themed AI chat application built with Flask and OpenAI, featuri
 
 ### Prerequisites
 
-- **Python 3.10+** (required for ScaleKit integration)
+- **Python 3.10+** (required for Scalekit integration)
 - Docker and Docker Compose (for containerized deployment)
 - OpenAI API key
-- ScaleKit credentials (for Gmail integration)
+- Scalekit credentials (for Gmail integration)
 - Virtual environment support (built into Python 3.3+)
 
 ### Environment Setup
@@ -47,10 +47,10 @@ A modern, coffee-themed AI chat application built with Flask and OpenAI, featuri
 # OpenAI API Key (Required)
 OPENAI_API_KEY=your_openai_api_key_here
 
-# ScaleKit Configuration (Required for Gmail, Calendar, and Notion integrations)
+# Scalekit Configuration (Required for Gmail, Calendar, and Notion integrations)
 SCALEKIT_CLIENT_ID=your_scalekit_client_id_here
 SCALEKIT_CLIENT_SECRET=your_scalekit_client_secret_here
-SCALEKIT_ENV_URL=https://kindle-dev.scalekit.cloud
+SCALEKIT_ENVIRONMENT_URL=https://your-env.scalekit.cloud
 
 # Optional: Custom port (default: 8000)
 # PORT=8000
@@ -151,7 +151,7 @@ chat_bot/
 ├── notion_integration.py    # Notion integration module
 ├── github_integration.py    # GitHub integration module
 ├── slack_integration.py     # Slack integration module
-├── scalekit_client.py       # Shared ScaleKit client
+├── scalekit_client.py       # Shared Scalekit client
 ├── requirements.txt       # Python dependencies
 ├── setup.sh              # Unix/macOS setup script
 ├── setup.bat             # Windows setup script
@@ -173,9 +173,9 @@ chat_bot/
 
 ### Setup Integrations
 
-1. **Get ScaleKit Credentials:**
-   - Obtain `SCALEKIT_CLIENT_ID` and `SCALEKIT_CLIENT_SECRET` from ScaleKit
-   - Set the `SCALEKIT_ENV_URL` (default: `https://kindle-dev.scalekit.cloud`)
+1. **Get Scalekit Credentials:**
+   - Obtain `SCALEKIT_CLIENT_ID` and `SCALEKIT_CLIENT_SECRET` from Scalekit
+   - Set `SCALEKIT_ENVIRONMENT_URL` to your environment URL (for example, `https://your-env.scalekit.cloud`)
 
 2. **Enable Integrations:**
    - Toggle the integration switches in the chat interface sidebar

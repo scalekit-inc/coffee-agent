@@ -2,22 +2,22 @@ from typing import Dict, Any
 import logging
 from utils import convert_scalekit_response
 from scalekit.common.exceptions import ScalekitNotFoundException, ScalekitBadRequestException
-from scalekit_client import get_connect
+from scalekit_client import get_actions
 
 logger = logging.getLogger(__name__)
 
 
 class SlackIntegration:
     def __init__(self, user_id="default_user"):
-        # Use shared ScaleKit client instead of creating a new one
-        self.connect = get_connect()
+        # Use shared Scalekit client instead of creating a new one
+        self.actions = get_actions()
         self.is_enabled = False
         self.user_id = user_id
     
     def enable(self) -> Dict[str, Any]:
         """Enable Slack integration and get authorization link if needed"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="slack-agent",
                 identifier=self.user_id
             )
@@ -26,7 +26,7 @@ class SlackIntegration:
                 self.is_enabled = True
                 return {"success": True, "message": "Slack is already connected!", "status": "connected"}
             else:
-                link_response = self.connect.get_authorization_link(
+                link_response = self.actions.get_authorization_link(
                     connection_name="slack-agent",
                     identifier=self.user_id
                 )
@@ -35,7 +35,7 @@ class SlackIntegration:
         except Exception as e:
             logger.info(f"Slack account check failed for user {self.user_id}, getting auth link: {str(e)}")
             try:
-                link_response = self.connect.get_authorization_link(
+                link_response = self.actions.get_authorization_link(
                     connection_name="slack-agent",
                     identifier=self.user_id
                 )
@@ -47,7 +47,7 @@ class SlackIntegration:
     def check_status(self) -> Dict[str, Any]:
         """Check current Slack connection status"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="slack-agent",
                 identifier=self.user_id
             )
@@ -83,7 +83,7 @@ class SlackIntegration:
             if thread_ts:
                 tool_input["thread_ts"] = thread_ts
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="slack_send_message",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -101,10 +101,10 @@ class SlackIntegration:
         except ScalekitBadRequestException as e:
             err_msg = str(e)
             if "failed to get tool" in err_msg or "RESOURCE_NOT_FOUND" in err_msg:
-                logger.warning(f"Slack tool not available in ScaleKit for user {self.user_id}: {err_msg}")
+                logger.warning(f"Slack tool not available in Scalekit for user {self.user_id}: {err_msg}")
                 return {
                     "success": False,
-                    "message": "Slack tools are not configured in your ScaleKit environment. Add the Slack connection and tools in the ScaleKit dashboard for this environment."
+                    "message": "Slack tools are not configured in your Scalekit environment. Add the Slack connection and tools in the Scalekit dashboard for this environment."
                 }
             logger.error(f"Failed to send message for user {self.user_id}: {str(e)}", exc_info=True)
             return {"success": False, "message": f"Failed to send message: {str(e)}"}
@@ -124,7 +124,7 @@ class SlackIntegration:
                 "types": "public_channel,private_channel"
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="slack_list_channels",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -133,7 +133,7 @@ class SlackIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract channels from ScaleKit structure
+            # Extract channels from Scalekit structure
             channels_list = []
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'channels' in response_dict['data']:
@@ -169,10 +169,10 @@ class SlackIntegration:
         except ScalekitBadRequestException as e:
             err_msg = str(e)
             if "failed to get tool" in err_msg or "RESOURCE_NOT_FOUND" in err_msg:
-                logger.warning(f"Slack tool not available in ScaleKit for user {self.user_id}: {err_msg}")
+                logger.warning(f"Slack tool not available in Scalekit for user {self.user_id}: {err_msg}")
                 return {
                     "success": False,
-                    "message": "Slack tools are not configured in your ScaleKit environment. Add the Slack connection and tools in the ScaleKit dashboard for this environment."
+                    "message": "Slack tools are not configured in your Scalekit environment. Add the Slack connection and tools in the Scalekit dashboard for this environment."
                 }
             logger.error(f"Failed to list channels for user {self.user_id}: {str(e)}", exc_info=True)
             return {"success": False, "message": f"Failed to list channels: {str(e)}"}
@@ -191,7 +191,7 @@ class SlackIntegration:
                 "limit": min(max_results, 1000)
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="slack_fetch_conversation_history",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -200,7 +200,7 @@ class SlackIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract messages from ScaleKit structure
+            # Extract messages from Scalekit structure
             messages_list = []
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'messages' in response_dict['data']:
@@ -235,10 +235,10 @@ class SlackIntegration:
         except ScalekitBadRequestException as e:
             err_msg = str(e)
             if "failed to get tool" in err_msg or "RESOURCE_NOT_FOUND" in err_msg:
-                logger.warning(f"Slack tool not available in ScaleKit for user {self.user_id}: {err_msg}")
+                logger.warning(f"Slack tool not available in Scalekit for user {self.user_id}: {err_msg}")
                 return {
                     "success": False,
-                    "message": "Slack tools are not configured in your ScaleKit environment. Add the Slack connection and tools in the ScaleKit dashboard for this environment."
+                    "message": "Slack tools are not configured in your Scalekit environment. Add the Slack connection and tools in the Scalekit dashboard for this environment."
                 }
             logger.error(f"Failed to fetch conversation history for user {self.user_id}: {str(e)}", exc_info=True)
             return {"success": False, "message": f"Failed to fetch conversation history: {str(e)}"}
@@ -257,7 +257,7 @@ class SlackIntegration:
                 "is_private": is_private
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="slack_create_channel",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -266,7 +266,7 @@ class SlackIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract channel data from ScaleKit structure
+            # Extract channel data from Scalekit structure
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'channel' in response_dict['data']:
                     channel_data = response_dict['data']['channel']
@@ -287,10 +287,10 @@ class SlackIntegration:
         except ScalekitBadRequestException as e:
             err_msg = str(e)
             if "failed to get tool" in err_msg or "RESOURCE_NOT_FOUND" in err_msg:
-                logger.warning(f"Slack tool not available in ScaleKit for user {self.user_id}: {err_msg}")
+                logger.warning(f"Slack tool not available in Scalekit for user {self.user_id}: {err_msg}")
                 return {
                     "success": False,
-                    "message": "Slack tools are not configured in your ScaleKit environment. Add the Slack connection and tools in the ScaleKit dashboard for this environment."
+                    "message": "Slack tools are not configured in your Scalekit environment. Add the Slack connection and tools in the Scalekit dashboard for this environment."
                 }
             logger.error(f"Failed to create channel for user {self.user_id}: {str(e)}", exc_info=True)
             return {"success": False, "message": f"Failed to create channel: {str(e)}"}
@@ -308,7 +308,7 @@ class SlackIntegration:
                 "limit": min(max_results, 1000)
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="slack_list_users",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -317,7 +317,7 @@ class SlackIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract users from ScaleKit structure
+            # Extract users from Scalekit structure
             users_list = []
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'members' in response_dict['data']:
@@ -356,10 +356,10 @@ class SlackIntegration:
         except ScalekitBadRequestException as e:
             err_msg = str(e)
             if "failed to get tool" in err_msg or "RESOURCE_NOT_FOUND" in err_msg:
-                logger.warning(f"Slack tool not available in ScaleKit for user {self.user_id}: {err_msg}")
+                logger.warning(f"Slack tool not available in Scalekit for user {self.user_id}: {err_msg}")
                 return {
                     "success": False,
-                    "message": "Slack tools are not configured in your ScaleKit environment. Add the Slack connection and tools in the ScaleKit dashboard for this environment."
+                    "message": "Slack tools are not configured in your Scalekit environment. Add the Slack connection and tools in the Scalekit dashboard for this environment."
                 }
             logger.error(f"Failed to list users for user {self.user_id}: {str(e)}", exc_info=True)
             return {"success": False, "message": f"Failed to list users: {str(e)}"}
