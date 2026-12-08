@@ -10,7 +10,7 @@ if [ ! -f .env ]; then
     echo "OPENAI_API_KEY=your_openai_key"
     echo "SCALEKIT_CLIENT_ID=your_scalekit_client_id"
     echo "SCALEKIT_CLIENT_SECRET=your_scalekit_client_secret"
-    echo "SCALEKIT_ENV_URL=your_scalekit_env_url"
+    echo "SCALEKIT_ENVIRONMENT_URL=your_scalekit_env_url"
     exit 1
 fi
 

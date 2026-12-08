@@ -1,6 +1,6 @@
 """
-Shared ScaleKit client configuration module.
-Provides a centralized ScaleKit client instance for use across all integrations.
+Shared Scalekit client configuration module.
+Provides a centralized Scalekit client instance for use across all integrations.
 """
 import os
 import scalekit.client
@@ -15,24 +15,24 @@ load_dotenv()
 # Validate required environment variables
 _client_id = os.getenv("SCALEKIT_CLIENT_ID")
 _client_secret = os.getenv("SCALEKIT_CLIENT_SECRET")
-_env_url = os.getenv("SCALEKIT_ENV_URL")
+_env_url = os.getenv("SCALEKIT_ENVIRONMENT_URL")
 
 if not _client_id:
     raise ValueError("SCALEKIT_CLIENT_ID is required in .env file")
 if not _client_secret:
     raise ValueError("SCALEKIT_CLIENT_SECRET is required in .env file")
 if not _env_url:
-    raise ValueError("SCALEKIT_ENV_URL is required in .env file")
+    raise ValueError("SCALEKIT_ENVIRONMENT_URL is required in .env file")
 
-# Initialize shared ScaleKit client (singleton pattern)
+# Initialize shared Scalekit client (singleton pattern)
 _scalekit_client = None
 
 def get_scalekit_client():
     """
-    Get or create the shared ScaleKit client instance.
+    Get or create the shared Scalekit client instance.
     
     Returns:
-        scalekit.client.ScalekitClient: The shared ScaleKit client instance
+        scalekit.client.ScalekitClient: The shared Scalekit client instance
     """
     global _scalekit_client
     
@@ -42,16 +42,16 @@ def get_scalekit_client():
             client_secret=_client_secret,
             env_url=_env_url,
         )
-        logger.info("Initialized shared ScaleKit client")
+        logger.info("Initialized shared Scalekit client")
     
     return _scalekit_client
 
-# Convenience accessor for the connect interface
-def get_connect():
+# Convenience accessor for the actions interface
+def get_actions():
     """
-    Get the ScaleKit connect interface from the shared client.
+    Get the Scalekit actions interface from the shared client.
     
     Returns:
-        The connect interface for executing tools and managing connections
+        The actions interface for executing tools and managing connections
     """
-    return get_scalekit_client().connect
+    return get_scalekit_client().actions

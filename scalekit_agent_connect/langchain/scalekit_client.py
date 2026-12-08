@@ -14,7 +14,7 @@ load_dotenv()
 scalekit_client = scalekit.client.ScalekitClient(
     client_id=os.getenv("SCALEKIT_CLIENT_ID"),
     client_secret=os.getenv("SCALEKIT_CLIENT_SECRET"),
-    env_url=os.getenv("SCALEKIT_ENV_URL", "https://kindle-dev.scalekit.cloud"),
+    env_url=os.getenv("SCALEKIT_ENVIRONMENT_URL", "https://kindle-dev.scalekit.cloud"),
 )
 
 # Also expose the connect interface for convenience

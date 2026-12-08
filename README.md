@@ -1,6 +1,6 @@
 # ☕ Coffee Agent
 
-A modern, coffee-themed AI chat application built with Flask and OpenAI, featuring integrations with Gmail, Google Calendar, and Notion through ScaleKit.
+A modern, coffee-themed AI chat application built with Flask and OpenAI, featuring integrations with Gmail, Google Calendar, and Notion through Scalekit.
 
 ## 📁 Repository Structure
 
@@ -8,11 +8,11 @@ This repository contains:
 
 - **`chat_bot/`** - Main Coffee Agent application
   - Flask-based web application
-  - Gmail, Calendar, and Notion integrations via ScaleKit
+  - Gmail, Calendar, and Notion integrations via Scalekit
   - Docker configuration for deployment
   - See [chat_bot/README.md](chat_bot/README.md) for detailed documentation
 
-- **`scalekit_agent_connect/`** - ScaleKit integration examples
+- **`scalekit_agent_connect/`** - Scalekit integration examples
   - Reference implementations for different AI frameworks
   - Examples for LangChain, OpenAI, MCP, and direct usage
 
@@ -35,18 +35,18 @@ cd chat_bot
 
 - ☕ **Coffee-Themed Design**: Beautiful warm color scheme with sidebar navigation
 - 🤖 **AI-Powered Chat**: Powered by OpenAI GPT models
-- 📧 **Gmail Integration**: Read and manage emails with ScaleKit
+- 📧 **Gmail Integration**: Read and manage emails with Scalekit
 - 📅 **Calendar Integration**: Manage Google Calendar events
 - 📝 **Notion Integration**: Create and search Notion pages
 - 🔌 **Smart Tool Integration**: AI automatically uses available tools
 - 🐳 **Docker Ready**: Easy containerization and deployment
-- 🔒 **Secure**: OAuth-based authentication through ScaleKit
+- 🔒 **Secure**: OAuth-based authentication through Scalekit
 
 ## 📋 Requirements
 
 - Python 3.10+
 - OpenAI API key
-- ScaleKit credentials (Client ID, Client Secret, Environment URL)
+- Scalekit credentials (Client ID, Client Secret, Environment URL)
 - Docker (optional, for containerized deployment)
 
 ## 🔗 Links

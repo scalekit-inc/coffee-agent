@@ -1,6 +1,6 @@
 import json
 
-# OpenAI Tool Specifications for ScaleKit Integration
+# OpenAI Tool Specifications for Scalekit Integration
 
 # Tool specification for fetching Gmail emails
 GMAIL_FETCH_MAILS = {

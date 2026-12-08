@@ -22,7 +22,7 @@ echo "🐍 Python version: $PYTHON_VERSION"
 if python3 -c "import sys; exit(0 if sys.version_info >= (3, 10) else 1)" 2>/dev/null; then
     echo "✅ Python version is compatible"
 else
-    echo "❌ Python 3.10+ is required for ScaleKit integration"
+    echo "❌ Python 3.10+ is required for Scalekit integration"
     exit 1
 fi
 

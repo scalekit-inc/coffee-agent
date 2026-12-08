@@ -2,14 +2,14 @@ from typing import Dict, Any
 import logging
 from utils import convert_scalekit_response
 from scalekit.common.exceptions import ScalekitNotFoundException
-from scalekit_client import get_connect
+from scalekit_client import get_actions
 
 logger = logging.getLogger(__name__)
 
 class NotionIntegration:
     def __init__(self, user_id="default_user"):
-        # Use shared ScaleKit client instead of creating a new one
-        self.connect = get_connect()
+        # Use shared Scalekit client instead of creating a new one
+        self.actions = get_actions()
         self.is_enabled = False
         self.user_id = user_id
     
@@ -17,7 +17,7 @@ class NotionIntegration:
         """Enable Notion integration and get authorization link if needed"""
         # First, try to check if account already exists and is active
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="NOTION",
                 identifier=self.user_id
             )
@@ -38,7 +38,7 @@ class NotionIntegration:
             logger.debug(f"Attempting to get Notion auth link")
             logger.debug(f"connection_name='NOTION', identifier='{self.user_id}'")
             
-            link_response = self.connect.get_authorization_link(
+            link_response = self.actions.get_authorization_link(
                 connection_name="NOTION",
                 identifier=self.user_id
             )
@@ -48,7 +48,7 @@ class NotionIntegration:
             error_type = type(link_error).__name__
             logger.debug(f"Error getting Notion auth link - Type: {error_type}, Message: {error_msg}")
             
-            # Check if it's a NOT_FOUND error - this usually means Notion isn't configured in ScaleKit
+            # Check if it's a NOT_FOUND error - this usually means Notion isn't configured in Scalekit
             is_not_found = (
                 "NOT_FOUND" in error_msg or 
                 "not found" in error_msg.lower() or 
@@ -59,7 +59,7 @@ class NotionIntegration:
             if is_not_found:
                 return {
                     "success": False,
-                    "message": "Notion integration is not configured in your ScaleKit environment. Please ensure Notion connection is set up in the ScaleKit dashboard for your environment.",
+                    "message": "Notion integration is not configured in your Scalekit environment. Please ensure Notion connection is set up in the Scalekit dashboard for your environment.",
                     "status": "error",
                     "error_code": "NOT_CONFIGURED"
                 }
@@ -80,7 +80,7 @@ class NotionIntegration:
     def check_status(self) -> Dict[str, Any]:
         """Check current Notion connection status"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="NOTION",
                 identifier=self.user_id
             )
@@ -116,7 +116,7 @@ class NotionIntegration:
                 "tool_version": ""
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="notion_create_page",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -125,7 +125,7 @@ class NotionIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract page data from ScaleKit structure
+            # Extract page data from Scalekit structure
             page_data = None
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 page_data = response_dict['data']
@@ -153,7 +153,7 @@ class NotionIntegration:
                 "tool_version": ""
             }
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="notion_search_pages",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -162,7 +162,7 @@ class NotionIntegration:
             # Convert response to dict
             response_dict = convert_scalekit_response(response)
             
-            # Extract pages data from ScaleKit structure
+            # Extract pages data from Scalekit structure
             pages_data = None
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 pages_data = response_dict['data']

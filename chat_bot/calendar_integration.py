@@ -2,21 +2,21 @@ from typing import Dict, Any
 import logging
 from utils import convert_scalekit_response
 from scalekit.common.exceptions import ScalekitNotFoundException
-from scalekit_client import get_connect
+from scalekit_client import get_actions
 
 logger = logging.getLogger(__name__)
 
 class CalendarIntegration:
     def __init__(self, user_id="default_user"):
-        # Use shared ScaleKit client instead of creating a new one
-        self.connect = get_connect()
+        # Use shared Scalekit client instead of creating a new one
+        self.actions = get_actions()
         self.is_enabled = False
         self.user_id = user_id
     
     def enable(self) -> Dict[str, Any]:
         """Enable Google Calendar integration and get authorization link if needed"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="googlecalendar",
                 identifier=self.user_id
             )
@@ -25,7 +25,7 @@ class CalendarIntegration:
                 self.is_enabled = True
                 return {"success": True, "message": "Google Calendar is already connected!", "status": "connected"}
             else:
-                link_response = self.connect.get_authorization_link(
+                link_response = self.actions.get_authorization_link(
                     connection_name="googlecalendar",
                     identifier=self.user_id
                 )
@@ -34,7 +34,7 @@ class CalendarIntegration:
         except Exception as e:
             logger.info(f"Calendar account check failed for user {self.user_id}, getting auth link: {str(e)}")
             try:
-                link_response = self.connect.get_authorization_link(
+                link_response = self.actions.get_authorization_link(
                     connection_name="googlecalendar",
                     identifier=self.user_id
                 )
@@ -46,7 +46,7 @@ class CalendarIntegration:
     def check_status(self) -> Dict[str, Any]:
         """Check current Google Calendar connection status"""
         try:
-            response = self.connect.get_connected_account(
+            response = self.actions.get_connected_account(
                 connection_name="googlecalendar",
                 identifier=self.user_id
             )
@@ -132,7 +132,7 @@ class CalendarIntegration:
             logger.debug(f"TIMEZONE SUMMARY - time_max: {time_max} = Start of next day in UTC")
             logger.debug(f"TIMEZONE SUMMARY - This ensures full 24-hour coverage of the requested date")
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="googlecalendar_list_events",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -146,7 +146,7 @@ class CalendarIntegration:
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 logger.debug(f"Data keys: {response_dict['data'].keys() if isinstance(response_dict['data'], dict) else 'Not a dict'}")
             
-            # Extract events from ScaleKit structure: data.events
+            # Extract events from Scalekit structure: data.events
             events_list = []
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'events' in response_dict['data']:
@@ -238,7 +238,7 @@ class CalendarIntegration:
             
             logger.debug(f"Tool input being sent: {tool_input}")
             
-            response = self.connect.execute_tool(
+            response = self.actions.execute_tool(
                 tool_name="googlecalendar_create_event",
                 identifier=self.user_id,
                 tool_input=tool_input
@@ -250,7 +250,7 @@ class CalendarIntegration:
             # Debug: Log the response structure
             logger.debug(f"Response structure: {response_dict.keys() if isinstance(response_dict, dict) else 'Not a dict'}")
             
-            # Extract event data from ScaleKit structure: data.event
+            # Extract event data from Scalekit structure: data.event
             if isinstance(response_dict, dict) and 'data' in response_dict:
                 if 'event' in response_dict['data']:
                     event_data = response_dict['data']['event']
